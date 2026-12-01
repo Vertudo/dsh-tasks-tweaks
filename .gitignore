@@ -1,0 +1,6 @@
+node_modules/
+.npm-cache/
+*.log
+*.tgz
+CON
+.DS_Store

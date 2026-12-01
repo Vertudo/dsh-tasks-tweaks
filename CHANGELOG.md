@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.3.0 — 2026-12-01
+
+First public release. The package is published to npm as **`dsh-tasks-tweaks`**,
+named after the **Tasks** block it serves, and the repository carries the same name.
+The name `dsh-todo-reminder` already belongs to an unrelated npm package. `package.json`: `repository` / `homepage` /
+`bugs` / `author` / `publishConfig`, `engines.dsh >=0.2.2 <0.3.0`, plugin-card
+fields (`icon`, `locale/*.json`, `docs/DETAIL.md` + `docs/DETAIL.ru.md`),
+`CHANGELOG.md` and `LICENSE` added to `files`, `private` removed. Plugin card
+texts in English and Russian. README in three languages: English (default),
+Russian, Chinese; installing now goes through npm or a `link:` checkout instead
+of a local absolute path. Wording corrected: the UI block is called *Tasks* — the
+Russian README called it «Дела», which is not a label the interface uses.
+Repository infrastructure: `.gitignore`, `LICENSE` (MIT), CI
+(`.github/workflows/check.yml`, Linux and Windows, Node 18 and 22). 16 tests.
+
+## Earlier internal iterations
+
+No public versions were published before 0.3.0; the versions below describe the
+iterations the code went through, without release dates.
+
+- **0.2.0** — second trigger: a long turn without a list is nudged to create one
+  (`createAfterSteps`, `requirePreviousTurnList`), after a measured session where
+  61 of 78 steps ran with an empty list.
+- **0.1.0** — progress reminder: the open list with its unfinished items is
+  repeated at the tail of the context on every step of a turn.

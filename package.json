@@ -1,0 +1,57 @@
+{
+  "name": "dsh-tasks-tweaks",
+  "version": "0.3.0",
+  "description": "Keeps the open todo list in front of the model on every step, so the Tasks block of DeepSeek Harness moves while the work is happening instead of jumping from the first item to the last one at the end.",
+  "icon": "icon.svg",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "docs",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "README.ru.md",
+    "README.zh.md"
+  ],
+  "engines": {
+    "node": ">=18",
+    "dsh": ">=0.2.2 <0.3.0"
+  },
+  "license": "MIT",
+  "author": "Vertudo",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "todo",
+    "task-list",
+    "reminder",
+    "plugin"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vertudo/dsh-tasks-tweaks.git"
+  },
+  "homepage": "https://github.com/Vertudo/dsh-tasks-tweaks#readme",
+  "bugs": {
+    "url": "https://github.com/Vertudo/dsh-tasks-tweaks/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tasks Reminder",
+    "description": "Keeps the open todo list in front of the model on every step: the list with its open items repeats at the tail of the context, so the Tasks block moves during a long turn instead of jumping from the first item to the last one at the end. A second trigger asks the model to start a list when a turn runs long without one. About 40 tokens per step; the reminder text itself is Russian for now.",
+    "detail": "docs/DETAIL.md"
+  }
+}

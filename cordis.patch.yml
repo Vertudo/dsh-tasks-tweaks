@@ -1,0 +1,8 @@
+# Adds the todo-reminder Host row to the profile. `enabled: false` switches the
+# reminder off without removing the package; override this row by id in the
+# profile's own cordis.patch.yml if a different default is wanted.
+- insert:
+    - id: todo-reminder
+      name: dsh-tasks-tweaks
+      config:
+        enabled: true
