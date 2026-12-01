@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 — 2026-12-01
+
+Reminder text is no longer Russian-only. A new `language` option renders it in
+English (default), Russian or Chinese; the dictionaries sit in `index.js` as
+templates with `{name}` placeholders, so the plugin still imports nothing and has
+no runtime dependency. A region tag such as `zh-CN` resolves to its base language;
+an unsupported tag falls back to English with one warning at activation. All three
+READMEs now show the text of their own language (the English and Chinese ones used
+to translate the Russian output), the plugin card and the detail document no
+longer say "Russian for now", and a Chinese card (`locale/zh.json` with
+`docs/DETAIL.zh.md`) joins the English and Russian ones. 23 tests (was 16),
+including a check that every declared detail document exists.
+
 ## 0.3.0 — 2026-12-01
 
 First public release. The package is published to npm as **`dsh-tasks-tweaks`**,

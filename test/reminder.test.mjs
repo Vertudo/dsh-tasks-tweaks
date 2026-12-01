@@ -84,7 +84,7 @@ test('a finished list adds nothing', async () => {
 test('an open list adds one progress reminder with counts and the active item', async () => {
   const { decision } = await run([
     { type: 'todo/write', data: { todos: [todo('Раз', 'completed'), todo('Два', 'in_progress'), todo('Три', 'pending')] } },
-  ])
+  ], { language: 'ru' })
   assert.equal(decision.messages.length, 1)
   const message = decision.messages[0]
   assert.equal(message.role, 'user')
@@ -110,7 +110,7 @@ test('the latest write wins over an older one', async () => {
     { type: 'turn/start', data: { turn: 1 } },
     { type: 'todo/write', data: { todos: [todo('Раз', 'pending'), todo('Два', 'pending')] } },
     { type: 'todo/write', data: { todos: [todo('Раз', 'completed'), todo('Два', 'in_progress')] } },
-  ])
+  ], { language: 'ru' })
   const text = decision.messages[0].content[0].text
   assert.match(text, /Задачи: 1 из 2 закрыто\./)
   assert.match(text, /В работе: «Два»\./)
@@ -132,7 +132,7 @@ test('long item text is clipped and the overflow collapses into a count', async 
         ],
       },
     },
-  ])
+  ], { language: 'ru' })
   const text = decision.messages[0].content[0].text
   assert.match(text, /…/)
   assert.match(text, /и ещё 1/)
@@ -163,7 +163,7 @@ test('a throwing read still returns the decision', async () => {
 })
 
 test('a long turn without a list is nudged when the previous turn had one', async () => {
-  const { decision } = await run(afterListedTurn(), {}, { turn: 2, step: 4 })
+  const { decision } = await run(afterListedTurn(), { language: 'ru' }, { turn: 2, step: 4 })
   assert.equal(decision.messages.length, 1)
   const message = decision.messages[0]
   assert.equal(message.source.sections[0].name, 'todo-create')
@@ -188,7 +188,7 @@ test('the first turn is not nudged without a previous list', async () => {
 test('requirePreviousTurnList: false nudges on the first turn too', async () => {
   const { decision } = await run(
     [{ type: 'turn/start', data: { turn: 1 } }],
-    { requirePreviousTurnList: false },
+    { requirePreviousTurnList: false, language: 'ru' },
     { turn: 1, step: 5 },
   )
   assert.equal(decision.messages.length, 1)
@@ -250,4 +250,53 @@ test('a completed list is not nudged', async () => {
     { turn: 2, step: 9 },
   )
   assert.equal(decision.messages.length, 0)
+})
+
+test('the default language is English', async () => {
+  const { decision } = await run([
+    { type: 'todo/write', data: { todos: [todo('One', 'completed'), todo('Two', 'in_progress'), todo('Three', 'pending')] } },
+  ])
+  const text = decision.messages[0].content[0].text
+  assert.match(text, /Tasks: 1 of 3 done\./)
+  assert.match(text, /In progress: “Two”\./)
+  assert.match(text, /Open: “Three”\./)
+})
+
+test('language: zh renders the Chinese text with Chinese quotes', async () => {
+  const { decision } = await run([
+    { type: 'todo/write', data: { todos: [todo('一', 'completed'), todo('二', 'in_progress'), todo('三', 'pending')] } },
+  ], { language: 'zh' })
+  const text = decision.messages[0].content[0].text
+  assert.match(text, /任务：3 项中已完成 1 项。/)
+  assert.match(text, /进行中：「二」。/)
+  assert.match(text, /未完成：「三」。/)
+})
+
+test('a region tag resolves to its base language', async () => {
+  const { decision } = await run([
+    { type: 'todo/write', data: { todos: [todo('一', 'pending')] } },
+  ], { language: 'zh-CN' })
+  assert.match(decision.messages[0].content[0].text, /未完成：「一」。/)
+})
+
+test('an unsupported language falls back to English and warns once', async () => {
+  const { decision, captured } = await run([
+    { type: 'todo/write', data: { todos: [todo('One', 'pending')] } },
+  ], { language: 'de' })
+  assert.match(decision.messages[0].content[0].text, /Open: “One”\./)
+  assert.equal(captured.warnings.length, 1)
+  assert.match(captured.warnings[0], /"de"/)
+})
+
+test('the create nudge follows the language', async () => {
+  const { decision } = await run(afterListedTurn(), {}, { turn: 2, step: 4 })
+  assert.match(decision.messages[0].content[0].text, /already step 4/)
+})
+
+test('an inherited property name is not a language', async () => {
+  const { decision, captured } = await run([
+    { type: 'todo/write', data: { todos: [todo('One', 'pending')] } },
+  ], { language: 'constructor' })
+  assert.match(decision.messages[0].content[0].text, /Open: “One”\./)
+  assert.equal(captured.warnings.length, 1)
 })

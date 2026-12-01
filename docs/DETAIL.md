@@ -31,6 +31,7 @@ Section names are `todo-progress` and `todo-create`; the message source is
 | Key | Default | Meaning |
 |---|---|---|
 | `enabled` | `true` | `false` disables the plugin entirely |
+| `language` | `en` | reminder text language: `en`, `ru` or `zh`; an unsupported tag falls back to `en` |
 | `createAfterSteps` | `4` | from which step of a turn without a list the nudge fires; `0` disables the second trigger |
 | `requirePreviousTurnList` | `true` | nudge only when the previous turn had a list; `false` nudges in any long turn |
 
@@ -38,6 +39,7 @@ Section names are `todo-progress` and `todo-create`; the message source is
 - id: todo-reminder
   name: dsh-tasks-tweaks
   config:
+    language: en
     createAfterSteps: 4
     requirePreviousTurnList: true
 ```
@@ -55,7 +57,8 @@ events — O(steps of the current turn), not O(session).
 - Raises the chance that the model updates the list; guarantees nothing.
 - The line is also added right after a write, where it is redundant.
 - The nudge fires at most once per turn.
-- Reminder text is hardcoded Russian, independent of the UI language.
+- Reminder text follows `language` (`en`, `ru` or `zh`); an unsupported tag falls
+  back to English with one warning at activation.
 
 ## Integration
 

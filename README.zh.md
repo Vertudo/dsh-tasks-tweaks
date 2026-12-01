@@ -9,7 +9,7 @@
 - 无运行时依赖，也不导入任何 Harness 包：以链接方式接入的检出目录不会从应用归档中解析任何东西
 - 两个触发条件：清单已存在且仍有未完成项时的进度提醒；长回合里完全没有清单时的创建提醒
 - 每步约 40 个 token，且从不代替模型调用工具
-- 配置项：`enabled`、`createAfterSteps`、`requirePreviousTurnList`
+- 配置项：`enabled`、`language`、`createAfterSteps`、`requirePreviousTurnList`
 
 ## 为什么需要
 
@@ -26,30 +26,25 @@
 **清单存在且仍有未完成项** —— 进度提醒：
 
 ```text
-Задачи: 2 из 5 закрыто. В работе: «Реализовать плавающую кнопку».
-Не закрыто: «Стили виджета», «Локали ru/en», «Документация».
-Закрыл пункт — сразу вызови todo_write с обновлённым статусом, не откладывая к концу хода.
+任务：5 项中已完成 2 项。进行中：「实现悬浮按钮」。
+未完成：「组件样式」、「ru/en 本地化」、「文档」。
+完成一项后，立即用 todo_write 更新状态，不要留到回合结束。
 ```
-
-*已关闭 5 项中的 2 项。进行中：「实现悬浮按钮」。未关闭：「组件样式」「ru/en 本地化」「文档」。关掉一项就立刻用新状态调用 `todo_write`。*
 
 **完全没有清单，而回合已经很长** —— 建清单的提醒：
 
 ```text
-Список задач в этом ходе не заведён, а идёт уже 4 шаг(ов). Если работа многошаговая —
-заведи список через todo_write и отмечай пункты по ходу: без списка панель задач пуста
-и прогресс не виден.
+本回合还没有任务列表，已经进行到第 4 步。如果工作分多步，请用 todo_write 建一个列表并随做随标记：
+没有列表时任务面板是空的，进度也看不见。
 ```
-
-*本回合还没有建立清单，却已经走了 4 步。若工作分多步，请用 `todo_write` 建立清单并边走边勾。*
 
 于是清单落在上下文的最新位置，而不只停在写入它的那一步 —— 与内置的 `@deepseek-ai/dsh-time-context` 用「Time sampled while preparing turn N, step M」那一行所做的把戏相同。
 
 它不做什么：从不代替模型调用工具，也不自行勾选条目 —— 哪一步关掉哪一项只有模型知道。它只负责不让清单从注意力里滑走，并在没有清单时提醒建一个。
 
-### 提醒文本是俄语
+### 语言
 
-上面的文字就是插件实际发出的内容：字符串写死为俄语，与界面语言无关。消息来源为 `todo-reminder`，分段为 `todo-progress` 与 `todo-create`，所以钩子或日志读取器能区分两种提醒。下一步显然是加一个 `language` 配置项；其他部分都不依赖它。
+提醒文本由 `language` 决定：`en`（默认）、`ru`、`zh`。带地区的标签（如 `zh-CN`）按基础语言解析；不支持的标签回退到英文，并在启用时记录一条警告。消息来源为 `todo-reminder`，分段为 `todo-progress` 与 `todo-create`，所以钩子或日志读取器能区分两种提醒。
 
 ## 安装
 
@@ -77,6 +72,7 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tasks-tweaks
   name: dsh-tasks-tweaks
   config:
     enabled: true
+    language: zh
     createAfterSteps: 4
     requirePreviousTurnList: true
 ```
@@ -84,6 +80,7 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tasks-tweaks
 | 键 | 默认值 | 含义 |
 |---|---|---|
 | `enabled` | `true` | `false` 完全关闭插件 |
+| `language` | `en` | 提醒文本语言：`en`、`ru`、`zh`；不支持的标签回退到 `en` |
 | `createAfterSteps` | `4` | 本回合从第几步开始、在无清单时发出创建提醒；`0` 关闭第二个触发条件 |
 | `requirePreviousTurnList` | `true` | 仅当上一回合有清单时才提醒；`false` 则任何长回合都提醒 |
 
@@ -97,12 +94,11 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tasks-tweaks
 - 提醒能提高模型更新清单的概率，但不保证 —— 真正的保证需要一个知道哪一步关掉哪一项的 harness。
 - 写入后的下一步也会加上这一行，那里它是多余的。比计算增量更简单，代价很小。
 - 创建提醒每个回合最多触发一次，且默认只在此前回合有清单时触发。
-- 提醒文本只有俄语。
 
 ## 开发
 
 ```sh
-node --test          # 16 个测试
+node --test          # 23 个测试
 npm pack --dry-run   # 查看包内容
 ```
 
