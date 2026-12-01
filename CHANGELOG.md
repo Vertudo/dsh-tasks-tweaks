@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0 — 2026-12-01
+
+The Session panel gains a **To-dos** section (`Дела` in Russian, `任务` in
+Chinese): the Session's standing list, folded from every `todo_write` in its log,
+with a done-of-total counter in the title row and a fold after five rows. It reads
+the log rather than the `todos` projection on purpose — the projection is cleared
+by every `turn/start`, so it forgets the earlier turns — and reads it
+incrementally, so one new write costs one page instead of a walk of the whole
+journal. Rows keep first-appearance order and their last status; completed rows
+survive later writes that drop them, and an unfinished row that the newest list no
+longer names disappears. The section follows the interface language through the
+client locale service, has no configuration of its own, and vanishes together with
+its title when a Session never wrote a list. `package.json` gains the browser
+half: a `./client` export, `client.js` in `files`, and a `dsh.client` block naming
+the packages it loads after. The Host half is unchanged. 32 tests (was 23): the
+fold's order and status rules, the dropped-row rule, the empty-write case, the
+counter, both registrations and dictionary parity.
+
 ## 0.4.0 — 2026-12-01
 
 Reminder text is no longer Russian-only. A new `language` option renders it in

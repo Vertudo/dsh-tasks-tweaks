@@ -26,6 +26,18 @@ session log and appends one short user-role message:
 Section names are `todo-progress` and `todo-create`; the message source is
 `todo-reminder`.
 
+## Session panel
+
+The browser half adds a **To-dos** section to the Session panel, under
+Environment. It shows the Session's standing list — every `todo_write` of the log
+folded into one — with a done-of-total counter in the title row and a fold after
+five rows. Rows keep first-appearance order and their last status; completed rows
+survive later writes that drop them, while an unfinished row that the newest list
+no longer names disappears. The list is read from the Session log rather than the
+`todos` projection, because the projection is cleared by every `turn/start`. The
+section has no configuration of its own and follows the interface language. A
+Session that never wrote a list shows no section at all.
+
 ## Configuration
 
 | Key | Default | Meaning |
