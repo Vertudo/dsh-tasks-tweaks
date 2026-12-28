@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 — 2026-12-28
+
+Compatibility with DeepSeek Harness 0.4. `engines.dsh` moves from
+`>= 0.2.2 < 0.3.0` to `^ 0.4.0-rc.1`, the client bundle now declares the
+associated service key as `remote:session`, and the Session log pager uses
+`remote.session.events` for older pages — the unary `session/page` endpoint was
+removed in DSH 0.3.0-rc.3. No behaviour change for the reminder or the To-dos
+section. 33 tests (was 32): a paging test checks that the reader never calls the
+removed `page` method.
+
 ## 0.5.0 — 2026-12-01
 
 The Session panel gains a **To-dos** section (`Дела` in Russian, `任务` in

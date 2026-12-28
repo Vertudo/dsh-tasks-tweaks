@@ -40,7 +40,7 @@ function todo(content, status) {
 test('the bundle identifies itself as the plugin package', () => {
   assert.equal(spec.id, 'dsh-tasks-tweaks')
   assert.equal(typeof client.apply, 'function')
-  assert.deepEqual(client.inject, ['slots', 'locale', 'remote', 'remote.session'])
+  assert.deepEqual(client.inject, ['slots', 'locale', 'remote', 'remote:session'])
 })
 
 test('the fold keeps first-appearance order and the newest status', () => {
@@ -89,6 +89,45 @@ test('the counter reports completed of total', () => {
   const rows = [{ content: 'a', status: 'completed' }, { content: 'b', status: 'in_progress' }, { content: 'c', status: 'completed' }]
   assert.deepEqual(client.internals.summarise(rows), { done: 2, total: 3 })
   assert.deepEqual(client.internals.summarise([]), { done: 0, total: 0 })
+})
+
+test('pages through remote.session.events instead of the removed page endpoint', async () => {
+  const calls = []
+  const remote = {
+    session: {
+      async events(request) {
+        calls.push(request)
+        if (calls.length === 1) {
+          return {
+            ok: true,
+            value: {
+              cursor: 5,
+              hasMore: true,
+              records: [{ event: { seq: 5, type: 'turn/start', data: {} } }],
+            },
+          }
+        }
+        return {
+          ok: true,
+          value: {
+            cursor: 5,
+            hasMore: false,
+            records: [{ event: { seq: 1, type: 'turn/start', data: {} } }],
+          },
+        }
+      },
+      async page() {
+        throw new Error('session page is unavailable in DSH 0.4')
+      },
+    },
+  }
+  const readTodos = client.internals.createReader({ remote })
+  const rows = await readTodos('s1', new AbortController().signal)
+  assert.deepEqual(rows, [])
+  assert.equal(calls.length, 2)
+  assert.equal(calls[1].address.kind, 'session')
+  assert.equal(calls[1].throughSeq, 5)
+  assert.equal(calls[1].beforeSeq, 5)
 })
 
 /** A plugin context that records what the client half registers. */

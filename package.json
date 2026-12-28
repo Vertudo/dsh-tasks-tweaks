@@ -1,6 +1,6 @@
 {
   "name": "dsh-tasks-tweaks",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Keeps the open todo list in front of the model on every step, and shows the Session's standing list in the Session panel, so the Tasks block moves while the work is happening instead of jumping from the first item to the last one at the end.",
   "icon": "icon.svg",
   "type": "module",
@@ -27,7 +27,7 @@
   ],
   "engines": {
     "node": ">=18",
-    "dsh": ">=0.2.2 <0.3.0"
+    "dsh": "^0.4.0-rc.1"
   },
   "license": "MIT",
   "author": "Vertudo",

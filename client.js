@@ -182,8 +182,8 @@ window.__ModuleLoader__.load({
           }
           const beforeSeq = page.records[0]?.event?.seq
           if (!page.hasMore || beforeSeq === undefined || beforeSeq <= cached.newestSeq) break
-          const next = await remote.page({ address, throughSeq, beforeSeq }, signal)
-          if (!next.ok) throw new Error(next.error?.message ?? 'session page is unavailable')
+          const next = await remote.events({ address, throughSeq, beforeSeq }, signal)
+          if (!next.ok) throw new Error(next.error?.message ?? 'session events are unavailable')
           page = { records: next.value?.records ?? [], hasMore: next.value?.hasMore === true }
         }
         fresh.sort((left, right) => left.seq - right.seq)
@@ -308,7 +308,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.session'],
+      inject: ['slots', 'locale', 'remote', 'remote:session'],
       apply(ctx) {
         ctx.effect(() => injectStyles(), 'dsh-tasks-tweaks: styles')
         ctx.effect(() => ctx.locale.register(NS, { ru, en, zh }), 'dsh-tasks-tweaks: dictionaries')
@@ -337,7 +337,7 @@ window.__ModuleLoader__.load({
           locale: NS,
         }, TodoCount))
       },
-      internals: { foldTodoHistory, summarise, normaliseStatus },
+      internals: { createReader, foldTodoHistory, summarise, normaliseStatus },
     }
   },
 })
